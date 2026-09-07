@@ -63,8 +63,8 @@ async def image_proxy(request: Request, full_path: str):
         ),
         headers={
             "Cache-Control": (
-                "public, max-age=86400, "
-                "stale-while-revalidate=604800"
+                "public, max-age=604800, "
+                "stale-while-revalidate=2592000"
             ),
             "Access-Control-Allow-Origin": "*"
         }
@@ -107,8 +107,8 @@ async def tmdb_api_proxy(request: Request, full_path: str):
         headers={
             "Access-Control-Allow-Origin": "*",
             "Cache-Control": (
-                "public, max-age=60, "
-                "stale-while-revalidate=300"
+                "public, max-age=300, "
+                "stale-while-revalidate=900"
             )
         }
     )
