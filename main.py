@@ -29,27 +29,43 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 async def root():
-    return {"name": "TMDB Proxy API", "status": "running"}
+    return {
+        "name": "TMDB Proxy API",
+        "status": "running"
+    }
 
 
 @app.get("/image/{full_path:path}")
 async def image_proxy(request: Request, full_path: str):
     client: httpx.AsyncClient = request.app.state.client
+
     url = f"{TMDB_IMAGE_BASE}/t/p/{full_path}"
 
     try:
         r = await client.get(url)
     except httpx.RequestError:
-        return Response("Upstream error", status_code=502)
+        return Response(
+            "Upstream error",
+            status_code=502
+        )
 
     if r.status_code != 200:
-        return Response("Image fetch failed", status_code=502)
+        return Response(
+            "Image fetch failed",
+            status_code=502
+        )
 
     return Response(
         content=r.content,
-        media_type=r.headers.get("content-type", "image/jpeg"),
+        media_type=r.headers.get(
+            "content-type",
+            "image/jpeg"
+        ),
         headers={
-            "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+            "Cache-Control": (
+                "public, max-age=86400, "
+                "stale-while-revalidate=604800"
+            ),
             "Access-Control-Allow-Origin": "*"
         }
     )
@@ -58,6 +74,7 @@ async def image_proxy(request: Request, full_path: str):
 @app.get("/info-api/{full_path:path}")
 async def tmdb_api_proxy(request: Request, full_path: str):
     client: httpx.AsyncClient = request.app.state.client
+
     url = f"{TMDB_API_BASE}/{full_path}"
 
     try:
@@ -70,16 +87,28 @@ async def tmdb_api_proxy(request: Request, full_path: str):
             }
         )
     except httpx.RequestError:
-        return Response("Upstream error", status_code=502)
+        return Response(
+            "Upstream error",
+            status_code=502
+        )
 
     if r.status_code != 200:
-        return Response("API fetch failed", status_code=502)
+        return Response(
+            "API fetch failed",
+            status_code=502
+        )
 
     return Response(
         content=r.content,
-        media_type="application/json",
+        media_type=r.headers.get(
+            "content-type",
+            "application/json"
+        ),
         headers={
             "Access-Control-Allow-Origin": "*",
-            "Cache-Control": "public, max-age=60, stale-while-revalidate=300"
+            "Cache-Control": (
+                "public, max-age=60, "
+                "stale-while-revalidate=300"
+            )
         }
     )
