@@ -65,16 +65,19 @@ async function handleImageProxy(request, url) {
 
     const headers = new Headers();
 
+    // Preserve upstream Content-Type
     headers.set(
       "Content-Type",
       response.headers.get("Content-Type") || "image/jpeg"
     );
 
+    // 7 days fresh + 30 days stale/revalidate
     headers.set(
       "Cache-Control",
-      "public, max-age=86400, stale-while-revalidate=604800"
+      "public, max-age=604800, stale-while-revalidate=2592000"
     );
 
+    // Allow cross-origin requests
     headers.set(
       "Access-Control-Allow-Origin",
       "*"
@@ -131,19 +134,22 @@ async function handleApiProxy(request, url) {
 
     const headers = new Headers();
 
+    // Preserve upstream Content-Type
     headers.set(
       "Content-Type",
       response.headers.get("Content-Type") || "application/json"
     );
 
+    // Allow cross-origin requests
     headers.set(
       "Access-Control-Allow-Origin",
       "*"
     );
 
+    // 5 minutes fresh + 15 minutes stale/revalidate
     headers.set(
       "Cache-Control",
-      "public, max-age=60, stale-while-revalidate=300"
+      "public, max-age=300, stale-while-revalidate=900"
     );
 
     return new Response(response.body, {
